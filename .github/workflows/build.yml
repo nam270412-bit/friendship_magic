@@ -1,5 +1,7 @@
 name: build-mod
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,7 +17,6 @@ jobs:
       - run: unzip -o friendship_magic_project.zip -d project
       - run: gradle build --no-daemon
         working-directory: project
-      - uses: actions/upload-artifact@v4
-        with:
-          name: friendship-magic-jar
-          path: project/build/libs/*.jar
+      - run: gh release create v${{ github.run_number }} project/build/libs/*.jar --title "Friendship Magic ${{ github.run_number }}" --notes "mod"
+        env:
+          GH_TOKEN: ${{ github.token }}
